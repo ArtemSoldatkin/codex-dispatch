@@ -1,0 +1,27 @@
+{
+	"name": "api",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"scripts": {
+		"dev": "tsx watch src/server.ts",
+		"build": "tsc -p tsconfig.json",
+		"start": "node dist/server.js",
+		"test": "vitest run",
+		"prisma:generate": "prisma generate --schema ../db/schema.prisma",
+		"prisma:push": "prisma db push --schema ../db/schema.prisma",
+		"postinstall": "prisma generate --schema ../db/schema.prisma"
+	},
+	"dependencies": {
+		"@prisma/client": "^6.5.0",
+		"express": "^5.1.0"
+	},
+	"devDependencies": {
+		"@types/express": "^5.0.3",
+		"@types/node": "^22.14.0",
+		"prisma": "^6.5.0",
+		"tsx": "^4.19.3",
+		"typescript": "^5.8.2",
+		"vitest": "^3.0.9"
+	}
+}

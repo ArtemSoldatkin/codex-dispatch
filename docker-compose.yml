@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    command: ["postgres", "-p", "${POSTGRES_PORT}"]
+    ports:
+      - "${POSTGRES_PORT}:${POSTGRES_PORT}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB} -p ${POSTGRES_PORT}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HOST: ${API_BIND_HOST}
+      PORT: ${API_PORT}
+      API_PROTOCOL: ${API_PROTOCOL}
+      API_DOMAIN: ${API_DOMAIN}
+      API_PORT: ${API_PORT}
+      API_URL: ${API_PROTOCOL}://${API_DOMAIN}:${API_PORT}
+      POSTGRES_PROTOCOL: ${POSTGRES_PROTOCOL}
+      POSTGRES_DOMAIN: ${POSTGRES_DOMAIN}
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_SCHEMA: ${POSTGRES_SCHEMA}
+      DATABASE_URL: ${POSTGRES_PROTOCOL}://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_DOMAIN}:${POSTGRES_PORT}/${POSTGRES_DB}?schema=${POSTGRES_SCHEMA}
+    ports:
+      - "${API_PORT}:${API_PORT}"
+
+  ui:
+    build:
+      context: .
+      dockerfile: ui/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      HOST: ${UI_BIND_HOST}
+      PORT: ${UI_PORT}
+      UI_PROTOCOL: ${UI_PROTOCOL}
+      UI_DOMAIN: ${UI_DOMAIN}
+      UI_PORT: ${UI_PORT}
+      UI_URL: ${UI_PROTOCOL}://${UI_DOMAIN}:${UI_PORT}
+      API_PROTOCOL: ${API_PROTOCOL}
+      API_DOMAIN: ${API_DOMAIN}
+      API_PORT: ${API_PORT}
+      API_URL: ${API_PROTOCOL}://${API_DOMAIN}:${API_PORT}
+      VITE_API_PROTOCOL: ${API_PROTOCOL}
+      VITE_API_DOMAIN: ${API_DOMAIN}
+      VITE_API_PORT: ${API_PORT}
+      VITE_API_URL: ${API_PROTOCOL}://${API_DOMAIN}:${API_PORT}
+      VITE_API_PATH: /api
+      UI_BIND_HOST: ${UI_BIND_HOST}
+    ports:
+      - "${UI_PORT}:${UI_PORT}"
+
+volumes:
+  postgres_data:
